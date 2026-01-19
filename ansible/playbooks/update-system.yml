@@ -1,0 +1,42 @@
+---
+# Update and upgrade system packages
+- name: System update
+  hosts: all
+  become: yes
+  
+  vars:
+    reboot_if_required: false
+  
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+        
+    - name: Upgrade all packages
+      ansible.builtin.apt:
+        upgrade: safe
+      when: ansible_os_family == "Debian"
+      register: upgrade_result
+        
+    - name: Display upgraded packages
+      ansible.builtin.debug:
+        msg: "Packages upgraded"
+      when: upgrade_result.changed
+        
+    - name: Check if reboot required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+        
+    - name: Notify about reboot
+      ansible.builtin.debug:
+        msg: "REBOOT REQUIRED on {{ inventory_hostname }}"
+      when: reboot_required.stat.exists
+        
+    - name: Reboot if required and allowed
+      ansible.builtin.reboot:
+        msg: "Rebooting for system updates"
+        reboot_timeout: 300
+      when: reboot_required.stat.exists and reboot_if_required

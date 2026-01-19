@@ -1,0 +1,114 @@
+# =============================================================================
+# SSH Configuration for DevOps Instances
+# =============================================================================
+# 
+# USAGE:
+# Option 1: Include in your main SSH config (~/.ssh/config):
+#   Include ~/dev/devops/ssh_config
+#
+# Option 2: Use directly:
+#   ssh -F ~/dev/devops/ssh_config <host-alias>
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Global Defaults
+# -----------------------------------------------------------------------------
+Host *
+    IdentitiesOnly yes
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    AddKeysToAgent yes
+    StrictHostKeyChecking ask
+
+# -----------------------------------------------------------------------------
+# Bastion / Jump Host
+# -----------------------------------------------------------------------------
+Host bastion
+    HostName bastion.example.com
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/bastion.pem
+    ForwardAgent yes
+
+# -----------------------------------------------------------------------------
+# Production Instances - AWS Sydney
+# -----------------------------------------------------------------------------
+Host prod-app-01
+    HostName 10.0.1.10
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-prod.pem
+    ProxyJump bastion
+
+Host prod-app-02
+    HostName 10.0.1.11
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-prod.pem
+    ProxyJump bastion
+
+Host prod-db-01
+    HostName 10.0.2.10
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-prod.pem
+    ProxyJump bastion
+
+# -----------------------------------------------------------------------------
+# Production Instances - AWS Singapore
+# -----------------------------------------------------------------------------
+Host prod-sg-01
+    HostName 10.0.3.10
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-singapore.pem
+
+# -----------------------------------------------------------------------------
+# Staging Instances - AWS Tokyo
+# -----------------------------------------------------------------------------
+Host staging-app
+    HostName 10.1.1.10
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-tokyo.pem
+
+Host staging-db
+    HostName 10.1.2.10
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-tokyo.pem
+
+# -----------------------------------------------------------------------------
+# Development Instances
+# -----------------------------------------------------------------------------
+Host monitor
+    HostName 192.168.1.100
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/dev-monitor.pem
+
+# On-Premise VMs (Proxmox) - Password Auth
+Host dev-app
+    HostName 10.8.0.10
+    User dev
+
+Host dev-db
+    HostName 10.8.0.11
+    User dev
+
+Host dev-cache
+    HostName 10.8.0.12
+    User dev
+
+# -----------------------------------------------------------------------------
+# Azure VMs
+# -----------------------------------------------------------------------------
+Host azure-services
+    HostName 20.0.0.100
+    User azureuser
+    IdentityFile ~/dev/devops/keys/azure-services.pem
+
+# -----------------------------------------------------------------------------
+# Wildcard Patterns
+# -----------------------------------------------------------------------------
+Host 10.0.*
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-prod.pem
+    ProxyJump bastion
+
+Host 10.1.*
+    User ubuntu
+    IdentityFile ~/dev/devops/keys/aws-staging.pem

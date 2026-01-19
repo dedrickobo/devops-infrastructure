@@ -1,0 +1,135 @@
+# ======================
+# LOCAL CONFIGS (real data - never commit)
+# ======================
+.local/
+
+# ======================
+# SECURITY - SENSITIVE FILES
+# ======================
+
+# Private Keys
+*.pem
+*.key
+*.ppk
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+id_ecdsa
+id_ecdsa.*
+*.p12
+*.pfx
+
+# Credentials & Secrets
+*.credentials
+*.secret
+*.secrets
+**/secrets/
+credentials/
+!credentials/.gitkeep
+!credentials/README.md
+
+# Environment Files
+.env
+.env.*
+!.env.example
+!.env.template
+
+# API Keys & Tokens
+**/api_keys/
+**/tokens/
+
+# ======================
+# TERRAFORM
+# ======================
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ======================
+# ANSIBLE
+# ======================
+*.retry
+ansible/inventory/hosts
+ansible/group_vars/all/vault.yml
+ansible/**/vault.yml
+ansible/**/vault.yaml
+
+# ======================
+# DOCKER
+# ======================
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# ======================
+# KUBERNETES
+# ======================
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+**/kubeconfigs/
+
+# ======================
+# CLOUD PROVIDER CONFIGS
+# ======================
+
+# AWS
+.aws/
+aws_credentials
+aws_config
+
+# Azure
+.azure/
+azure.json
+serviceprincipal.json
+
+# GCP
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+gcloud/
+application_default_credentials.json
+
+# ======================
+# GENERAL
+# ======================
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Backups (except config)
+backups/**/*
+!backups/.gitkeep
+!backups/README.md
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/

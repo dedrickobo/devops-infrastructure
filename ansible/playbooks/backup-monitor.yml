@@ -1,0 +1,58 @@
+---
+# Backup important configs from monitor server
+- name: Backup monitor configurations
+  hosts: monitor
+  become: yes
+  
+  vars:
+    backup_dir: "/tmp/ansible-backup-{{ ansible_date_time.date }}"
+    local_backup_dir: "{{ playbook_dir }}/../../backups/monitor"
+  
+  tasks:
+    - name: Create backup directory
+      ansible.builtin.file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: '0755'
+        
+    - name: Backup nginx configs
+      ansible.builtin.copy:
+        src: /etc/nginx/
+        dest: "{{ backup_dir }}/nginx/"
+        remote_src: yes
+      ignore_errors: yes
+        
+    - name: Backup docker compose files
+      ansible.builtin.shell: |
+        mkdir -p {{ backup_dir }}/docker-compose
+        cp ~/monitoring/*/docker-compose.yaml {{ backup_dir }}/docker-compose/ 2>/dev/null || true
+        cp ~/keycloak*/docker-compose.yaml {{ backup_dir }}/docker-compose/ 2>/dev/null || true
+      args:
+        warn: false
+        
+    - name: Backup OpenVPN config
+      ansible.builtin.copy:
+        src: /etc/openvpn/
+        dest: "{{ backup_dir }}/openvpn/"
+        remote_src: yes
+      ignore_errors: yes
+        
+    - name: Create backup archive
+      ansible.builtin.archive:
+        path: "{{ backup_dir }}"
+        dest: "/tmp/monitor-backup-{{ ansible_date_time.date }}.tar.gz"
+        format: gz
+        
+    - name: Fetch backup to local
+      ansible.builtin.fetch:
+        src: "/tmp/monitor-backup-{{ ansible_date_time.date }}.tar.gz"
+        dest: "{{ local_backup_dir }}/"
+        flat: yes
+        
+    - name: Cleanup remote backup
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ backup_dir }}"
+        - "/tmp/monitor-backup-{{ ansible_date_time.date }}.tar.gz"

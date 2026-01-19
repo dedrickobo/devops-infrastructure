@@ -1,0 +1,17 @@
+---
+# Gather system information from hosts
+- name: Gather system info
+  hosts: all
+  gather_facts: yes
+  tasks:
+    - name: Display system summary
+      ansible.builtin.debug:
+        msg: |
+          Hostname: {{ ansible_hostname }}
+          OS: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Kernel: {{ ansible_kernel }}
+          CPUs: {{ ansible_processor_vcpus }}
+          Memory: {{ ansible_memtotal_mb }} MB
+          Disk: {{ ansible_mounts | selectattr('mount', 'equalto', '/') | map(attribute='size_total') | first | human_readable }}
+          IP: {{ ansible_default_ipv4.address | default('N/A') }}
+          Uptime: {{ ansible_uptime_seconds | int // 86400 }} days

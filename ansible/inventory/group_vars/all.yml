@@ -1,0 +1,40 @@
+---
+# Group variables for all hosts
+
+# Timezone
+timezone: UTC
+
+# Common packages to install
+common_packages:
+  - htop
+  - curl
+  - wget
+  - vim
+  - git
+  - jq
+  - unzip
+  - net-tools
+
+# Docker settings
+docker_compose_version: "2.24.0"
+docker_log_driver: json-file
+docker_log_max_size: "10m"
+docker_log_max_file: "3"
+
+# Security settings
+ssh_port: 22
+fail2ban_enabled: true
+
+# Monitoring
+node_exporter_port: 9100
+prometheus_scrape_interval: 15s
+
+# Backup settings
+backup_retention_days: 30
+backup_time: "02:00"
+
+# Secrets - Use Ansible Vault!
+# Encrypt with: ansible-vault encrypt_string 'password' --name 'vault_proxmox_password'
+# vault_proxmox_password: !vault |
+#   $ANSIBLE_VAULT;1.1;AES256
+#   <encrypted_content>

@@ -1,0 +1,83 @@
+---
+# Monitor Server - Central Monitoring & DevOps Hub
+# Host-specific variables
+
+server_role: monitoring
+
+services:
+  docker_containers:
+    # Observability Stack (LGTM)
+    - name: grafana
+      image: grafana/grafana:latest
+      ports: ["3000:3000"]
+      purpose: Visualization & dashboards
+      
+    - name: loki
+      image: grafana/loki:latest
+      ports: ["3100:3100"]
+      purpose: Log aggregation
+      
+    - name: tempo
+      image: grafana/tempo:latest
+      purpose: Distributed tracing
+      
+    - name: mimir
+      image: grafana/mimir:latest
+      ports: ["9090:9090"]
+      purpose: Long-term metrics storage
+      
+    - name: promtail
+      image: grafana/promtail:latest
+      purpose: Log collection agent
+      
+    - name: otelcol
+      image: otel/opentelemetry-collector:latest
+      ports: ["4317:4317", "4318:4318"]
+      purpose: OpenTelemetry Collector
+      
+    # Infrastructure Tools
+    - name: uptime-kuma
+      image: louislam/uptime-kuma:1
+      ports: ["3001:3001"]
+      purpose: Uptime monitoring
+      
+    - name: portainer
+      image: portainer/portainer-ce:lts
+      ports: ["9443:9443"]
+      purpose: Docker management UI
+      
+    - name: jenkins
+      image: jenkins/jenkins:lts
+      ports: ["8080:8080"]
+      purpose: CI/CD automation
+      
+    # Security & Auth
+    - name: keycloak
+      image: quay.io/keycloak/keycloak:latest
+      ports: ["8443:8443"]
+      purpose: Identity & access management
+      
+    - name: vault
+      image: hashicorp/vault:latest
+      ports: ["8200:8200"]
+      purpose: Secrets management
+
+  systemd_services:
+    - nginx
+    - docker
+    - openvpn@server
+    - named
+    - node_exporter
+    - promtail
+
+# Nginx reverse proxy config
+nginx_sites:
+  - grafana.example.com
+  - jenkins.example.com
+  - keycloak.example.com
+
+# Backup directories
+backup_dirs:
+  - /opt/monitoring
+  - /opt/security
+  - /etc/nginx

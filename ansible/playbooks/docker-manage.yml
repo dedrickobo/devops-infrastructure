@@ -1,0 +1,47 @@
+---
+# Docker management playbook for monitor server
+- name: Docker management
+  hosts: docker_hosts
+  become: yes
+  
+  vars:
+    action: status  # status, restart, pull, prune
+    container: all  # container name or 'all'
+  
+  tasks:
+    # Status check
+    - name: Get Docker container status
+      ansible.builtin.command: docker ps -a --format "table {{ '{{' }}.Names{{ '}}' }}\t{{ '{{' }}.Status{{ '}}' }}\t{{ '{{' }}.Ports{{ '}}' }}"
+      register: docker_status
+      changed_when: false
+      when: action == 'status'
+      
+    - name: Display container status
+      ansible.builtin.debug:
+        msg: "{{ docker_status.stdout_lines }}"
+      when: action == 'status'
+    
+    # Restart containers
+    - name: Restart specific container
+      ansible.builtin.command: "docker restart {{ container }}"
+      when: action == 'restart' and container != 'all'
+      
+    - name: Restart all containers
+      ansible.builtin.shell: docker restart $(docker ps -q)
+      when: action == 'restart' and container == 'all'
+    
+    # Pull latest images
+    - name: Pull specific image
+      ansible.builtin.command: "docker pull $(docker inspect --format '{{ '{{' }}.Config.Image{{ '}}' }}' {{ container }})"
+      when: action == 'pull' and container != 'all'
+      
+    # Prune system
+    - name: Prune Docker system
+      ansible.builtin.command: docker system prune -af
+      when: action == 'prune'
+      register: prune_result
+      
+    - name: Show prune result
+      ansible.builtin.debug:
+        msg: "{{ prune_result.stdout_lines }}"
+      when: action == 'prune'

@@ -1,0 +1,51 @@
+---
+# Production Application Server
+# Host-specific variables
+
+server_role: application
+
+services:
+  docker_containers:
+    # Application Stack
+    - name: api-backend
+      image: company/api:latest
+      ports: ["8080:8080"]
+      environment:
+        - NODE_ENV=production
+        - DATABASE_URL=postgresql://...
+        
+    - name: web-frontend
+      image: company/frontend:latest
+      ports: ["3000:3000"]
+      
+    # Databases
+    - name: postgres
+      image: postgres:16-alpine
+      ports: ["5432:5432"]
+      volumes:
+        - postgres_data:/var/lib/postgresql/data
+        
+    - name: redis
+      image: redis:alpine
+      ports: ["6379:6379"]
+      
+    # Monitoring agents
+    - name: promtail
+      image: grafana/promtail:latest
+      
+    - name: node-exporter
+      image: prom/node-exporter:latest
+      ports: ["9100:9100"]
+
+  systemd_services:
+    - nginx
+    - docker
+    - filebeat
+
+# Resource limits
+docker_memory_limit: "2g"
+docker_cpu_limit: "1.5"
+
+# Health checks
+health_check_endpoint: /health
+health_check_interval: 30s
