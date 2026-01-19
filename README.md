@@ -70,7 +70,7 @@ devops/
 ### 1. Clone and Setup
 
 ```bash
-git clone https://github.com/yourusername/devops-infrastructure.git
+git clone https://github.com/dedrickobo/devops-infrastructure.git
 cd devops-infrastructure
 
 # Copy environment template
@@ -236,9 +236,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 <div align="center">
 
-**Built with ❤️ for the DevOps community**
+**Built with ❤️ by Dedrick for the DevOps community**
 
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=flat-square&logo=github)](https://github.com/yourusername)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin)](https://linkedin.com/in/yourprofile)
+[![GitHub](https://img.shields.io/badge/GitHub-dedrickobo-181717?style=flat-square&logo=github)](https://github.com/dedrickobo)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin)](https://linkedin.com/in/dedrickobo)
 
 </div>
